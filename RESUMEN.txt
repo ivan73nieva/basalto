@@ -1,0 +1,56 @@
+========================================
+BASALTO — Control de Gastos y Presupuesto
+========================================
+
+¿Qué es Basalto?
+Basalto es una aplicación web de finanzas personales pensada para el día a día.
+En lugar de mostrar solo una planilla de ingresos y egresos, calcula cuánto
+podés gastar hoy en base a tus ingresos, tus gastos fijos estimados, tus compras
+del mes y los días que faltan para terminar el mes.
+
+FUNCIONALIDADES PRINCIPALES
+- Onboarding sin fricción: pide solo un ingreso inicial, permite saltarlo o
+  probar la app con datos de ejemplo en un clic.
+- Disponible diario real ("Hoy podés gastar"): se actualiza en tiempo real al
+  sumar o borrar movimientos.
+- Múltiples ingresos: permite registrar sueldo, trabajos sueltos o ingresos extra.
+- Carga rápida: modal con chips de acceso rápido (Super, Nafta, Café, Gym, etc.),
+  selección de categoría, medio de pago y switch de cuotas.
+- Simulador "¿Me lo puedo permitir?": ingresás un precio y la cantidad de cuotas
+  (1, 3, 6 o 12) para ver cómo quedaría tu disponible diario antes de comprar.
+- Calendario de cuotas: proyecta los próximos 6 meses con el monto comprometido
+  y el detalle de cada cuota.
+- Regla 50/30/20 ajustable: sliders interactivos para adaptar Necesidades,
+  Gustos y Ahorro a tu realidad.
+- Privacidad y respaldo: botón para ocultar montos (ojito), modo claro/oscuro
+  y exportación/importación de copia de seguridad en formato .json.
+
+TECNOLOGÍAS UTILIZADAS
+- React (componentes funcionales y hooks: useState, useEffect, useMemo)
+- Vite (entorno de desarrollo y compilación)
+- Tailwind CSS v4 (estilos utilitarios y soporte para modo oscuro)
+- Lucide React (íconos)
+- localStorage (persistencia local de datos bajo la clave "basalto_finances_v1")
+
+ESTRUCTURA DEL PROYECTO
+src/
+├── components/
+│   ├── Header.jsx              (logo, backup .json, modo privacidad y dark mode)
+│   ├── OnboardingBanner.jsx    (carga inicial opcional + modo demo)
+│   ├── DailyBudgetCard.jsx     (disponible diario, totales y gastos fijos)
+│   ├── QuickAddModal.jsx       (carga rápida de ingresos, gastos y cuotas)
+│   ├── AffordabilityModal.jsx  (simulador "¿Me lo puedo permitir?")
+│   ├── InstallmentsBoard.jsx   (calendario de cuotas a 6 meses)
+│   ├── BudgetSliders.jsx       (reparto 50/30/20 ajustable)
+│   └── MovementList.jsx        (historial de movimientos con borrado)
+├── constants/
+│   └── config.js               (categorías, presets, medios de pago y datos demo)
+├── hooks/
+│   └── useFinances.js          (estado global, cálculos, localStorage y backup)
+└── utils/
+    └── financeUtils.js         (formato ARS y proyección de cuotas)
+
+CÓMO EJECUTARLO EN LOCAL
+1. Instalar dependencias: npm install
+2. Iniciar servidor:      npm run dev
+3. Compilar producción:   npm run build
