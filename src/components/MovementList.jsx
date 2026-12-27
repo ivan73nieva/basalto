@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Trash2, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { formatARS, getMonthlyExpenseAmount } from '../utils/financeUtils';
 import { CATEGORIES, PAYMENT_METHODS } from '../constants/config';
@@ -9,27 +10,59 @@ export function MovementList({
   onDeleteIncome,
   onDeleteExpense,
 }) {
+  const [filter, setFilter] = useState('all'); // 'all' | 'income' | 'expense'
+
   const combined = [
     ...incomes.map((i) => ({ ...i, _type: 'income' })),
     ...expenses.map((e) => ({ ...e, _type: 'expense' })),
   ].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
+  const filtered = combined.filter((item) => {
+    if (filter === 'income') return item._type === 'income';
+    if (filter === 'expense') return item._type === 'expense';
+    return true;
+  });
+
+  const filters = [
+    { id: 'all', label: 'Todos', count: combined.length },
+    { id: 'income', label: 'Ingresos', count: incomes.length },
+    { id: 'expense', label: 'Gastos', count: expenses.length },
+  ];
+
   return (
     <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
           Movimientos
         </h3>
-        <span className="text-xs text-slate-400">{combined.length} registros</span>
+
+        <div className="flex items-center gap-1.5">
+          {filters.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                filter === f.id
+                  ? 'bg-violet-600 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-700 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              {f.label} ({f.count})
+            </button>
+          ))}
+        </div>
       </div>
 
-      {combined.length === 0 ? (
+      {filtered.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-8 text-center text-xs text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
-          Todavía no hay movimientos. Tocá el botón violeta <strong>+</strong> para cargar tu primer gasto o ingreso.
+          {combined.length === 0
+            ? 'Todavía no hay movimientos.'
+            : `No hay ${filter === 'income' ? 'ingresos' : 'gastos'} cargados.`}
         </p>
       ) : (
         <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
-          {combined.map((item) => {
+          {filtered.map((item) => {
             const isIncome = item._type === 'income';
             const catLabel = CATEGORIES.find((c) => c.id === item.category)?.label;
             const pmLabel = PAYMENT_METHODS.find((p) => p.id === item.paymentMethod)?.label;
@@ -37,7 +70,7 @@ export function MovementList({
 
             return (
               <li key={item.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
                   <div
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       isIncome
@@ -51,7 +84,7 @@ export function MovementList({
                     <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                       {item.title}
                     </p>
-                    <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                       {isIncome
                         ? `Ingreso · ${item.date}`
                         : `${catLabel || 'Otros'} · ${pmLabel || ''}${
@@ -61,7 +94,7 @@ export function MovementList({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex shrink-0 items-center gap-2">
                   <div className="text-right">
                     <p
                       className={`text-sm font-bold ${
@@ -74,7 +107,7 @@ export function MovementList({
                       {formatARS(monthlyAmt, hideAmounts)}
                     </p>
                     {!isIncome && item.installments > 1 && (
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
                         Total {formatARS(item.amount, hideAmounts)}
                       </p>
                     )}

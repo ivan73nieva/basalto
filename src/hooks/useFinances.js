@@ -174,6 +174,46 @@ export function useFinances() {
     setData(EMPTY_STATE);
   };
 
+  const goToStart = () => {
+  setData((prev) => ({ ...prev, onboarded: false }));
+};
+
+const exportCSV = () => {
+    const header = ['Fecha', 'Tipo', 'Descripcion', 'Categoria', 'Medio de pago', 'Cuotas', 'Monto total', 'Impacto mensual'];
+    const rows = [
+      ...data.incomes.map((i) => [
+        i.date,
+        'Ingreso',
+        `"${(i.title || '').replace(/"/g, '""')}"`,
+        '-',
+        '-',
+        1,
+        i.amount,
+        i.amount,
+      ]),
+      ...data.expenses.map((e) => [
+        e.date,
+        'Gasto',
+        `"${(e.title || '').replace(/"/g, '""')}"`,
+        e.category || 'otros',
+        e.paymentMethod || '-',
+        e.installments || 1,
+        e.amount,
+        Math.round(getMonthlyExpenseAmount(e)),
+      ]),
+    ].sort((a, b) => (b[0] || '').localeCompare(a[0] || ''));
+
+    // BOM (\uFEFF) para que Excel en español reconozca tildes y ñ
+    const csvContent = '\uFEFF' + [header.join(';'), ...rows.map((r) => r.join(';'))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `basalto-movimientos-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return {
     data,
     totalIncome,
@@ -190,9 +230,11 @@ export function useFinances() {
     updateSplit,
     updateFixedEstimate,
     skipOnboarding,
+    goToStart,
     loadDemo,
     resetAll,
     exportBackup,
+    exportCSV,
     importBackup,
   };
 }

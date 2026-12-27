@@ -2,6 +2,12 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { CATEGORIES, QUICK_PRESETS, PAYMENT_METHODS } from '../constants/config';
 
+const formatInput = (val) => {
+  const digits = String(val).replace(/\D/g, '');
+  if (!digits) return '';
+  return Number(digits).toLocaleString('es-AR');
+};
+
 export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
   const [type, setType] = useState('expense');
   const [title, setTitle] = useState('');
@@ -15,7 +21,7 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const numeric = Number(amount);
+    const numeric = Number(String(amount).replace(/\D/g, ''));
     if (!numeric || numeric <= 0) return;
 
     if (type === 'income') {
@@ -47,7 +53,7 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
           >
             <X className="h-5 w-5" />
           </button>
@@ -60,7 +66,7 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
             className={`rounded-xl py-2 text-sm font-semibold transition ${
               type === 'expense'
                 ? 'bg-white text-violet-700 shadow-xs dark:bg-slate-900 dark:text-violet-400'
-                : 'text-slate-500 dark:text-slate-400'
+                : 'text-slate-600 dark:text-slate-300'
             }`}
           >
             Gasto
@@ -71,7 +77,7 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
             className={`rounded-xl py-2 text-sm font-semibold transition ${
               type === 'income'
                 ? 'bg-white text-emerald-700 shadow-xs dark:bg-slate-900 dark:text-emerald-400'
-                : 'text-slate-500 dark:text-slate-400'
+                : 'text-slate-600 dark:text-slate-300'
             }`}
           >
             Ingreso
@@ -92,7 +98,7 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
                   className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                     title === preset.label
                       ? 'bg-violet-600 text-white'
-                      : 'bg-slate-100 text-slate-600 hover:bg-violet-50 hover:text-violet-700 dark:bg-slate-800 dark:text-slate-300'
+                      : 'bg-slate-100 text-slate-700 hover:bg-violet-50 hover:text-violet-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
                   {preset.label}
@@ -102,23 +108,26 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+            <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
               Monto ($)
             </label>
-            <input
-              type="number"
-              min="1"
-              required
-              autoFocus
-              placeholder="Ej: 15000"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-xl font-bold text-slate-900 outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
+            <div className="flex items-center gap-1.5 rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 focus-within:border-violet-600 focus-within:ring-2 focus-within:ring-violet-600/20 dark:border-slate-700 dark:bg-slate-800">
+              <span className="text-xl font-bold text-slate-500 dark:text-slate-400">$</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                required
+                autoFocus
+                placeholder="Ej: 15.000"
+                value={amount}
+                onChange={(e) => setAmount(formatInput(e.target.value))}
+                className="w-full bg-transparent text-xl font-bold text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+            <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
               Descripción (opcional)
             </label>
             <input
@@ -134,7 +143,7 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                     Categoría
                   </label>
                   <select
@@ -151,7 +160,7 @@ export function QuickAddModal({ isOpen, onClose, onAddExpense, onAddIncome }) {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
                     Medio de pago
                   </label>
                   <select

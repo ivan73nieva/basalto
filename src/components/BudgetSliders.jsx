@@ -35,10 +35,10 @@ export function BudgetSliders({ split, totalIncome, hideAmounts, onUpdateSplit }
             Tu reparto ({split.necesidades}/{split.gustos}/{split.ahorro})
           </h3>
         </div>
-        <span className="text-[11px] font-medium text-slate-400">Ajustable</span>
+        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Ajustable</span>
       </div>
 
-      <div className="mt-4 space-y-3.5">
+      <div className="mt-4 space-y-4">
         {items.map(({ key, label, color }) => (
           <div key={key}>
             <div className="flex items-center justify-between text-xs">
@@ -55,7 +55,7 @@ export function BudgetSliders({ split, totalIncome, hideAmounts, onUpdateSplit }
               max="100"
               value={split[key]}
               onChange={(e) => handleChange(key, e.target.value)}
-              className={`mt-1.5 h-1.5 w-full cursor-pointer rounded-full bg-slate-200 dark:bg-slate-700 ${color}`}
+              className={`mt-2 h-2 w-full cursor-pointer rounded-full bg-slate-200 dark:bg-slate-700 ${color}`}
             />
           </div>
         ))}
